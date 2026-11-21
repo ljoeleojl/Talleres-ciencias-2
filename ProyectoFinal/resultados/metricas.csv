@@ -1,0 +1,5 @@
+Vehículo,Zona,Entregas,Distancia total km,Tiempo estimado min,Carga trabajo
+V1,0,10,4.018,11.0,25.0
+V2,1,10,3.602,9.8,25.0
+V3,2,10,3.573,9.7,25.0
+V4,3,10,3.771,10.3,25.0

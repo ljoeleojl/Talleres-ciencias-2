@@ -1,0 +1,5 @@
+Vehículo,Zona,Secuencia de entrega,Distancia km
+V1,0,Éxito Carrera 15 -> D25 -> D37 -> D01 -> D05 -> D17 -> D09 -> D33 -> D13 -> D29 -> D20 -> Éxito Carrera 15,4.018
+V2,1,Éxito Carrera 15 -> D38 -> D02 -> D10 -> D06 -> D30 -> D26 -> D34 -> D23 -> D14 -> D18 -> Éxito Carrera 15,3.602
+V3,2,Éxito Carrera 15 -> D39 -> D03 -> D11 -> D07 -> D31 -> D27 -> D24 -> D19 -> D15 -> D35 -> Éxito Carrera 15,3.573
+V4,3,Éxito Carrera 15 -> D40 -> D22 -> D04 -> D08 -> D12 -> D28 -> D21 -> D16 -> D36 -> D32 -> Éxito Carrera 15,3.771

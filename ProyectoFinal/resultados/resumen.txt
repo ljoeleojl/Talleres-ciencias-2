@@ -1,0 +1,9 @@
+total_domicilios: 40
+cantidad_vehiculos: 4
+cantidad_zonas: 4
+distancia_total_km: 14.962601222264105
+distancia_promedio_km: 3.7406503055660263
+vehiculo_mayor_carga: V1
+vehiculo_menor_carga: V1
+diferencia_carga: 0
+distancia_basica_km: 14.957620192620794

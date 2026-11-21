@@ -1,0 +1,322 @@
+[
+  {
+    "identificador": "D01",
+    "latitud": 4.6357443,
+    "longitud": -74.0698084,
+    "nodo": 9407105674,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D02",
+    "latitud": 4.6358455,
+    "longitud": -74.0692046,
+    "nodo": 263732387,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D03",
+    "latitud": 4.6359294,
+    "longitud": -74.0696613,
+    "nodo": 264157328,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D04",
+    "latitud": 4.6359497,
+    "longitud": -74.0697718,
+    "nodo": 9407105672,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D05",
+    "latitud": 4.6359725,
+    "longitud": -74.0701457,
+    "nodo": 9929705473,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D06",
+    "latitud": 4.6359801,
+    "longitud": -74.0701927,
+    "nodo": 11369388419,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D07",
+    "latitud": 4.6359865,
+    "longitud": -74.0702321,
+    "nodo": 9929705475,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D08",
+    "latitud": 4.6360157,
+    "longitud": -74.0701312,
+    "nodo": 9929705484,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D09",
+    "latitud": 4.6360205,
+    "longitud": -74.0709107,
+    "nodo": 3901911351,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D10",
+    "latitud": 4.6360249,
+    "longitud": -74.0701817,
+    "nodo": 263369323,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D11",
+    "latitud": 4.6360312,
+    "longitud": -74.0702158,
+    "nodo": 9929705497,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D12",
+    "latitud": 4.6360323,
+    "longitud": -74.0707831,
+    "nodo": 10761414368,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D13",
+    "latitud": 4.6360807,
+    "longitud": -74.0641857,
+    "nodo": 312652288,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D14",
+    "latitud": 4.6361216,
+    "longitud": -74.0646976,
+    "nodo": 9721714262,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D15",
+    "latitud": 4.6361288,
+    "longitud": -74.0646313,
+    "nodo": 10777158684,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D16",
+    "latitud": 4.6361417,
+    "longitud": -74.0646922,
+    "nodo": 10777174335,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D17",
+    "latitud": 4.6361473,
+    "longitud": -74.0708483,
+    "nodo": 7990335759,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D18",
+    "latitud": 4.6361482,
+    "longitud": -74.0646256,
+    "nodo": 9721714261,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D19",
+    "latitud": 4.6361907,
+    "longitud": -74.0651625,
+    "nodo": 7997515544,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D20",
+    "latitud": 4.6362018,
+    "longitud": -74.0666544,
+    "nodo": 9407105664,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D21",
+    "latitud": 4.6362067,
+    "longitud": -74.0651599,
+    "nodo": 9721714273,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D22",
+    "latitud": 4.6362161,
+    "longitud": -74.0677153,
+    "nodo": 10761318118,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D23",
+    "latitud": 4.6362212,
+    "longitud": -74.0667747,
+    "nodo": 9407105668,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D24",
+    "latitud": 4.6362738,
+    "longitud": -74.0656527,
+    "nodo": 5902414745,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D25",
+    "latitud": 4.6362805,
+    "longitud": -74.0680886,
+    "nodo": 10761318120,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D26",
+    "latitud": 4.6362848,
+    "longitud": -74.0657278,
+    "nodo": 13147587929,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D27",
+    "latitud": 4.6362937,
+    "longitud": -74.0656478,
+    "nodo": 9721714260,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D28",
+    "latitud": 4.636294,
+    "longitud": -74.0657907,
+    "nodo": 9915217407,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D29",
+    "latitud": 4.6362971,
+    "longitud": -74.0665056,
+    "nodo": 9407198775,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D30",
+    "latitud": 4.6363064,
+    "longitud": -74.0657239,
+    "nodo": 9915217396,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D31",
+    "latitud": 4.6363168,
+    "longitud": -74.0657862,
+    "nodo": 9915217398,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D32",
+    "latitud": 4.6363308,
+    "longitud": -74.0667601,
+    "nodo": 9407198776,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D33",
+    "latitud": 4.6363473,
+    "longitud": -74.0651357,
+    "nodo": 9721714275,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D34",
+    "latitud": 4.6363961,
+    "longitud": -74.0664899,
+    "nodo": 9407105652,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D35",
+    "latitud": 4.6364332,
+    "longitud": -74.0667439,
+    "nodo": 9407105665,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D36",
+    "latitud": 4.6364391,
+    "longitud": -74.0667843,
+    "nodo": 14250062969,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D37",
+    "latitud": 4.6364641,
+    "longitud": -74.0671415,
+    "nodo": 7538884207,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D38",
+    "latitud": 4.6364981,
+    "longitud": -74.0671779,
+    "nodo": 14250062970,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D39",
+    "latitud": 4.636518,
+    "longitud": -74.0671319,
+    "nodo": 10197509962,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  },
+  {
+    "identificador": "D40",
+    "latitud": 4.6365768,
+    "longitud": -74.0676216,
+    "nodo": 2860934973,
+    "simulada": true,
+    "descripcion": "Domicilio simulado sobre vía real de OSM"
+  }
+]

@@ -1,0 +1,487 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={Proyecto de logística de última milla en Teusaquillo},
+    pdfauthor={Proyecto académico}
+}
+
+\definecolor{codigo}{HTML}{F4F4F4}
+\lstset{
+    backgroundcolor=\color{codigo},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    captionpos=b,
+    xleftmargin=0.5cm,
+    xrightmargin=0.5cm
+}
+
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+
+\title{
+    \textbf{Proyecto 3: Segmentación y logística de última milla}\\[0.25cm]
+    \large Sector urbano de Teusaquillo, Bogotá
+}
+\author{Proyecto académico}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+\section{Introducción}
+
+Este proyecto desarrolla una aplicación de logística de última milla para un sector
+pequeño de Teusaquillo, Bogotá. Su objetivo es dividir 40 domicilios simulados en
+cuatro zonas de reparto, asignar una zona a cada vehículo y calcular recorridos sobre
+las calles reales de OpenStreetMap.
+
+El sistema combina dos algoritmos principales. Dijkstra obtiene los caminos mínimos
+sobre el grafo vial usando las longitudes reales de las vías como pesos. El coloreado
+greedy construye un grafo de conflictos entre domicilios cercanos y asigna un color
+diferente a domicilios incompatibles. Un balanceo complementario procura que las zonas
+contengan cantidades similares de entregas.
+
+Dentro de cada zona se usa la heurística del vecino más cercano, apoyada en Dijkstra
+repetido, para ordenar los domicilios y formar una ruta independiente para cada
+vehículo. El resultado se presenta en consola y en un mapa interactivo HTML.
+
+\section{Descripción del escenario}
+
+\subsection{Sector geográfico}
+
+El sector seleccionado corresponde al entorno inmediato de la Carrera 15 en el barrio
+Teusaquillo. El centro aproximado es \((4.6389439,\,-74.0677174)\). Los límites usados
+son los siguientes:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Elemento} & \textbf{Valor} \\
+\midrule
+Norte & 4.6422 \\
+Sur & 4.6357 \\
+Este & -74.0639 \\
+Oeste & -74.0712 \\
+Área aproximada & 0.7 km² \\
+\bottomrule
+\end{tabular}
+\caption{Delimitación geográfica del sector.}
+\end{table}
+
+La selección permite visualizar una operación de reducida escala sin ampliar el barrio
+completo. El polígono contiene calles, intersecciones, comercios y viviendas suficientes
+para construir un grafo interesante y dividirlo en cuatro zonas.
+
+\subsection{Depósito y domicilios}
+
+El depósito central es Éxito Carrera 15, ubicado cerca de las coordenadas del centro
+geográfico configurado. El punto se asocia al nodo vial más cercano y no se dibuja fuera
+de la red vial.
+
+El proyecto utiliza 40 domicilios simulados. Se crean de forma determinista sobre nodos
+reales dentro del polígono y se identifican explícitamente como simulados en
+\texttt{datos/domicilios.json}. Por lo tanto, no se representan como direcciones reales
+verificadas.
+
+\subsection{Flota}
+
+La configuración utiliza cuatro vehículos. Cada vehículo recibe una zona, un color
+distinto y un recorrido que inicia y termina en el depósito. La velocidad promedio
+configurable es de 22 km/h; los tiempos mostrados son estimaciones de viaje, no tiempos
+reales de tráfico.
+
+\section{Obtención y preparación de datos}
+
+\subsection{Fuente geográfica}
+
+La fuente geográfica es OpenStreetMap. El grafo se construye mediante OSMnx y NetworkX.
+Las intersecciones representan vértices y las vías representan aristas. El atributo
+\texttt{length} representa la longitud real de cada vía en metros.
+
+El sistema puede utilizar tres fuentes locales o remotas:
+
+\begin{enumerate}[leftmargin=*]
+    \item Si existe \texttt{datos/red\_vial.graphml}, carga esa red y no vuelve a consultar OSM.
+    \item Si falta el GraphML, pero existe \texttt{datos/teusaquillo\_sector.osm}, convierte
+          el sector local a GraphML.
+    \item Si no existe ningún dato local, intenta descargar la red mediante OSMnx y Overpass.
+\end{enumerate}
+
+Si no hay Internet ni caché geográfico local, el programa termina con un mensaje claro.
+No crea calles o distancias artificiales para sustituir la falta de datos reales.
+
+\subsection{Validación del grafo}
+
+Antes de ejecutar los algoritmos, el programa comprueba que existan nodos y aristas.
+También identifica la componente vial conectada principal y conserva únicamente ese
+subgrafo para garantizar rutas continuas.
+
+Cada domicilio se transforma con \texttt{nearest\_nodes} al nodo vial más cercano.
+Después se verifican las coordenadas y la continuidad. Si una entrega no puede alcanzar
+el depósito, el planificador informa que no existe un camino.
+
+\subsection{Representación de domicilios y vértices}
+
+Para mejorar la legibilidad, las representaciones sustituyen identificadores técnicos
+grandes de OSM por nombres propios:
+
+\begin{itemize}[leftmargin=*]
+    \item Los domicilios se identifican como D01, D02, hasta D40.
+    \item Las intersecciones generales se identifican como V001, V002, etc.
+    \item Las aristas se identifican como A001, A002, etc.
+\end{itemize}
+
+Los identificadores técnicos siguen existiendo internamente en el grafo, pero no se
+presentan como etiquetas principales en las matrices o listas.
+
+\section{Arquitectura del software}
+
+El proyecto está organizado en módulos con responsabilidades separadas.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{4cm}p{9cm}}
+\toprule
+\textbf{Módulo} & \textbf{Responsabilidad} \\
+\midrule
+\texttt{principal.py} & Controla la ejecución y el menú interactivo. \\
+\texttt{configuracion/} & Conserva coordenadas, velocidad, cantidad de vehículos y rutas. \\
+\texttt{modelos/} & Define depósito, domicilio, vehículo, zona y modelo del grafo. \\
+\texttt{algoritmos/} & Contiene Dijkstra, coloreado, balanceo y ruta por vecino más cercano. \\
+\texttt{representaciones/} & Construye las cuatro representaciones clásicas. \\
+\texttt{servicios/} & Coordina datos, logística y consultas. \\
+\texttt{visualizacion/} & Genera el mapa interactivo y los reportes. \\
+\texttt{pruebas/} & Verifica algoritmos, representaciones y rutas. \\
+\bottomrule
+\end{tabular}
+\caption{Organización modular del proyecto.}
+\end{table}
+
+\subsection{Clases principales}
+
+\texttt{Configuracion} define el escenario geográfico, la cantidad de domicilios y los
+parámetros operativos. \texttt{Deposito} y \texttt{Domicilio} representan puntos
+geográficos asociados a nodos reales. \texttt{Vehiculo} conserva sus domicilios,
+secuencia de visita, ruta física y distancia. \texttt{GrafoModelo} ofrece operaciones
+sencillas sobre el grafo cargado.
+
+\texttt{GestorDatos} decide si carga, convierte o descarga datos geográficos.
+\texttt{GestorLogistica} coordina coloreado, balanceo y rutas.
+\texttt{GestorRepresentaciones} transforma el grafo real en consultas legibles.
+\texttt{GeneradorMapa} crea el HTML interactivo. \texttt{GeneradorReportes} genera
+métricas y archivos CSV.
+
+\section{Algoritmos implementados}
+
+\subsection{Dijkstra}
+
+Dijkstra se implementó explícitamente con una cola de prioridad. Su estado principal
+contiene la distancia mínima conocida para cada nodo y el nodo anterior usado para
+reconstruir el camino.
+
+Cada arista tiene como peso su atributo \texttt{length}. Si el grafo contiene aristas
+paralelas, se conserva la alternativa de menor longitud. Los pesos no negativos permiten
+el uso de Dijkstra.
+
+La ejecución es la siguiente:
+
+\begin{enumerate}[leftmargin=*]
+    \item Inserta el origen con distancia cero.
+    \item Extrae el nodo con menor distancia pendiente.
+    \item Examina sus vecinos.
+    \item Si una nueva distancia mejora el registro, actualiza la distancia y el predecesor.
+    \item Si se busca un destino, detiene el proceso al alcanzarlo.
+    \item Reconstruye el camino siguiendo los predecesores hasta el origen.
+\end{enumerate}
+
+Su complejidad aproximada es \(O((V+E)\log V)\). Se utiliza para calcular caminos entre
+el depósito y los domicilios, entre domicilios de una zona y entre puntos consecutivos
+de cada ruta.
+
+\subsection{Grafo de conflictos}
+
+El grafo de conflictos tiene los domicilios como vértices. Dos domicilios son vecinos
+conflictivos si su distancia geográfica es menor o igual a 220 metros.
+
+La distancia se calcula con Haversine, que convierte latitud y longitud en metros sobre
+la superficie terrestre. El grafo no representa calles: expresa restricciones entre
+domicilios que no pueden compartir zona.
+
+\subsection{Coloreado greedy}
+
+El coloreado recorre los domicilios en un orden determinista. Para cada domicilio:
+
+\begin{enumerate}[leftmargin=*]
+    \item Observa los colores asignados a sus vecinos conflictivos.
+    \item Construye la lista de colores disponibles entre las cuatro zonas.
+    \item Selecciona el color disponible que tenga menor carga.
+\end{enumerate}
+
+Esta versión mantiene la restricción fundamental: domicilios unidos por una arista no
+reciben el mismo color. Sin embargo, el coloreado greedy convencional no garantiza carga
+exactamente equilibrada. Por ello se incorpora una fase adicional.
+
+\subsection{Balanceo de carga}
+
+Después del coloreado se revisan los domicilios en orden legible. Un domicilio puede
+cambiar de zona si se cumplen simultáneamente:
+
+\begin{itemize}[leftmargin=*]
+    \item La zona destino tiene menor carga que la zona actual.
+    \item Ningún vecino conflictivo pertenece a la zona destino.
+\end{itemize}
+
+Cada cambio conserva la restricción de vecinos conflictivos y mejora o mantiene el
+equilibrio de cargas. En la ejecución actual las cuatro zonas contienen 10 domicilios.
+
+\subsection{Vecino más cercano y rutas}
+
+Cada vehículo inicia en el depósito. Para cada zona se ejecuta una heurística TSP sencilla:
+
+\begin{enumerate}[leftmargin=*]
+    \item Elegir el domicilio no visitado más cercano a la ubicación actual.
+    \item Ejecutar Dijkstra hasta ese domicilio.
+    \item Registrar el domicilio como visitado.
+    \item Mover la ubicación actual al domicilio seleccionado.
+    \item Repetir hasta visitar todos los domicilios de la zona.
+    \item Ejecutar Dijkstra desde el último domicilio hasta el depósito.
+\end{enumerate}
+
+La heurística no garantiza el óptimo global del problema de viajante, pero reduce el
+recorrido sin utilizar líneas rectas. El recorrido físico final está compuesto por caminos
+viales reales reconstruidos por Dijkstra.
+
+\subsection{Asignación básica para comparación}
+
+La comparación utiliza una asignación alternativa que reparte los domicilios por índice:
+D01, D05 y otros según el residuo respecto a cuatro vehículos. Esta asignación no considera
+conflictos ni proximidad.
+
+Luego se calculan rutas con el mismo planificador y se comparan carga y distancia. Esto
+permite medir si el coloreado mejora el balance sin asumir que siempre reduce la distancia.
+
+\section{Representaciones clásicas del grafo}
+
+Las representaciones se construyen directamente desde el grafo real descargado.
+
+\subsection{Matriz de adyacencia}
+
+Es una matriz cuadrada de nodos por nodos. El valor de una celda es la longitud mínima
+de vía entre el par. Si no existe conexión directa, el valor es cero. Se muestran bloques
+de 20 nodos para mantener legible la consola.
+
+\subsection{Lista de adyacencia}
+
+Para cada vértice se presentan sus vecinos y pesos. Esta estructura permite consultar
+rápidamente la vecindad de un nodo sin recorrer toda una matriz.
+
+\subsection{Matriz de incidencia}
+
+Las filas representan vértices y las columnas representan aristas. Para el grafo no dirigido
+de la aplicación se usan dos valores iguales a uno en los extremos de cada arista.
+
+\subsection{Lista de incidencia}
+
+Para cada nodo se listan las aristas incidentes, el identificador, extremos y peso.
+Se pueden consultar el grafo completo o el subgrafo de una zona.
+
+\section{Mapa interactivo}
+
+El archivo generado es \texttt{resultados/mapa\_logistica.html}. Folium utiliza OpenStreetMap
+como fondo cartográfico. El mapa muestra:
+
+\begin{itemize}[leftmargin=*]
+    \item La red vial del sector.
+    \item El depósito con marcador especial.
+    \item Los 40 domicilios con identificador.
+    \item Los domicilios coloreados según su zona.
+    \item Las rutas de los cuatro vehículos.
+    \item Inicio y fin de cada recorrido.
+    \item Leyenda con vehículo y zona.
+\end{itemize}
+
+Las vías y recorridos siguen geometrías reales. No se usan segmentos rectos para conectar
+domicilios que atraviesen manzanas o edificios.
+
+\section{Resultados obtenidos}
+
+La red final contiene 530 nodos y 1265 aristas. Todos los domicilios están dentro del
+polígono y el grafo tiene una componente vial principal conectada.
+
+\subsection{Métricas por vehículo}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Vehículo} & \textbf{Zona} & \textbf{Entregas} &
+\textbf{Distancia km} & \textbf{Tiempo min} & \textbf{Carga} \\
+\midrule
+V1 & 0 & 10 & 4.018 & 11.0 & 25\% \\
+V2 & 1 & 10 & 3.602 & 9.8 & 25\% \\
+V3 & 2 & 10 & 3.573 & 9.7 & 25\% \\
+V4 & 3 & 10 & 3.771 & 10.3 & 25\% \\
+\bottomrule
+\end{tabular}
+\caption{Métricas obtenidas en la última ejecución.}
+\end{table}
+
+Resumen global:
+
+\begin{itemize}[leftmargin=*]
+    \item Total de domicilios: 40.
+    \item Vehículos utilizados: 4.
+    \item Zonas generadas: 4.
+    \item Distancia total de la flota: 14.963 km.
+    \item Distancia promedio por vehículo: 3.741 km.
+    \item Vehículo con mayor carga: V1.
+    \item Vehículo con menor carga: todos están empatados en 10 domicilios.
+    \item Diferencia máxima de carga: 0 domicilios.
+\end{itemize}
+
+\subsection{Secuencia de rutas}
+
+Todas las rutas comienzan y terminan en el depósito Éxito Carrera 15.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{1.8cm}p{11cm}c}
+\toprule
+\textbf{Vehículo} & \textbf{Secuencia de entrega} & \textbf{km} \\
+\midrule
+V1 & Éxito $\rightarrow$ D25 $\rightarrow$ D37 $\rightarrow$ D01 $\rightarrow$ D05
+$\rightarrow$ D17 $\rightarrow$ D09 $\rightarrow$ D33 $\rightarrow$ D13 $\rightarrow$
+D29 $\rightarrow$ D20 $\rightarrow$ Éxito & 4.018 \\
+V2 & Éxito $\rightarrow$ D38 $\rightarrow$ D02 $\rightarrow$ D10 $\rightarrow$ D06
+$\rightarrow$ D30 $\rightarrow$ D26 $\rightarrow$ D34 $\rightarrow$ D23 $\rightarrow$
+D14 $\rightarrow$ D18 $\rightarrow$ Éxito & 3.602 \\
+V3 & Éxito $\rightarrow$ D39 $\rightarrow$ D03 $\rightarrow$ D11 $\rightarrow$ D07
+$\rightarrow$ D31 $\rightarrow$ D27 $\rightarrow$ D24 $\rightarrow$ D19 $\rightarrow$
+D15 $\rightarrow$ D35 $\rightarrow$ Éxito & 3.573 \\
+V4 & Éxito $\rightarrow$ D40 $\rightarrow$ D22 $\rightarrow$ D04 $\rightarrow$ D08
+$\rightarrow$ D12 $\rightarrow$ D28 $\rightarrow$ D21 $\rightarrow$ D16 $\rightarrow$
+D36 $\rightarrow$ D32 $\rightarrow$ Éxito & 3.771 \\
+\bottomrule
+\end{tabular}
+\caption{Orden de domicilios asignado a cada vehículo.}
+\end{table}
+
+Las secuencias muestran el orden lógico de entrega. El recorrido físico real puede incluir
+varios nodos intermedios entre cada domicilio.
+
+\subsection{Comparación básica contra balanceada}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccc}
+\toprule
+\textbf{Zona} & \textbf{Entregas básicas} &
+\textbf{Entregas balanceadas} & \textbf{Distancia balanceada km} \\
+\midrule
+0 & 10 & 10 & 4.018 \\
+1 & 10 & 10 & 3.602 \\
+2 & 10 & 10 & 3.573 \\
+3 & 10 & 10 & 3.771 \\
+\bottomrule
+\end{tabular}
+\caption{Carga por zona y distancia de la asignación balanceada.}
+\end{table}
+
+En esta ejecución las dos asignaciones ya tenían una diferencia de carga igual a cero.
+La asignación básica recorrió 14.958 km y la balanceada 14.963 km. El coloreado no produjo
+un incremento significativo de distancia y sí conserva una segmentación basada en proximidad
+y restricciones de conflicto.
+
+\section{Pruebas realizadas}
+
+Las pruebas unitarias locales no necesitan descargar información geográfica.
+
+\begin{lstlisting}[language=bash,caption={Ejecución de las pruebas}]
+python -m unittest discover -s pruebas -p "prueba_*.py" -v
+\end{lstlisting}
+
+Las pruebas cubren:
+
+\begin{itemize}[leftmargin=*]
+    \item Camino mínimo y reconstrucción de Dijkstra.
+    \item Ausencia de camino.
+    \item Restricción de vecinos conflictivos.
+    \item Balanceo de cargas.
+    \item Matriz y lista de adyacencia.
+    \item Matriz y lista de incidencia.
+    \item Identificadores legibles de domicilios.
+    \item Rango reducido de matrices reales.
+    \item Continuidad y regreso al depósito.
+\end{itemize}
+
+\section{Ejecución y generación desde cero}
+
+Al ejecutar \texttt{python principal.py}, el programa:
+
+\begin{enumerate}[leftmargin=*]
+    \item Crea carpetas si no existen.
+    \item Carga o obtiene el grafo vial real.
+    \item Carga o genera los domicilios simulados.
+    \item Resuelve las zonas y rutas.
+    \item Regenera los CSV, el resumen y el mapa.
+    \item Presenta el menú interactivo.
+\end{enumerate}
+
+La generación completa no requiere que existan previamente los archivos de resultados.
+Sí requiere que exista Internet y acceso a OSM, o que se conserve al menos una de las
+cachés geográficas locales. Si no existe fuente geográfica real, el programa termina antes
+de calcular resultados y no sustituye calles por datos ficticios.
+
+\section{Conclusiones}
+
+El proyecto cumple el problema propuesto al construir una red vial real, calcular
+distancias con Dijkstra, dividir domicilios mediante coloreado greedy y planificar rutas
+de cuatro vehículos. El balanceo evita concentrar entregas en una sola zona.
+
+El resultado actual demuestra que las cuatro zonas tienen carga equilibrada. La distancia
+total de la flota es razonable para el sector y las rutas usan únicamente caminos del grafo
+real. La comparación confirma que el balanceo no garantiza automáticamente una distancia
+menor, pero sí distribuye el trabajo de forma uniforme.
+
+\section{Archivos principales entregados}
+
+\begin{itemize}[leftmargin=*]
+    \item \texttt{principal.py}: ejecución y menú.
+    \item \texttt{datos/red\_vial.graphml}: red vial reutilizable.
+    \item \texttt{datos/domicilios.json}: domicilios simulados sobre vías reales.
+    \item \texttt{resultados/mapa\_logistica.html}: mapa interactivo.
+    \item \texttt{resultados/metricas.csv}: métricas por vehículo.
+    \item \texttt{resultados/rutas.csv}: secuencia de entregas.
+    \item \texttt{resultados/comparacion.csv}: comparación de asignaciones.
+    \item \texttt{resultados/resumen.txt}: resumen cuantitativo.
+    \item \texttt{pruebas/}: pruebas locales de algoritmos y representaciones.
+\end{itemize}
+
+\end{document}
