@@ -109,13 +109,33 @@ Opciones del menú:
 4. Abrir el mapa interactivo en el navegador.
 5. Terminar la aplicación.
 
-Las representaciones usan identificadores legibles:
+### Qué representan las matrices y las listas
 
-- Domicilios: `D01` a `D40`.
-- Intersecciones: `V001`, `V002`, etc.
-- Aristas: `A001`, `A002`, etc.
+Las cuatro representaciones de consola muestran un **grafo condensado de las rutas finales**:
 
-Los archivos grandes de identificadores OSM no se presentan en las matrices ni listas.
+- **Vértices:** únicamente los domicilios, identificados como `D01` a `D40`.
+- **Aristas:** una conexión dirigida entre dos domicilios consecutivos en la ruta final de
+  un vehículo. El sentido de la arista indica el orden de visita.
+- **Peso:** la distancia en metros del camino mínimo por calles OSM entre esos domicilios,
+  calculada con Dijkstra. La lista también indica el vehículo y los nombres de las calles
+  disponibles en OSM para ese tramo.
+- **Identificadores de arista:** `A001`, `A002`, etc. En la matriz de incidencia se muestra
+  además el vehículo y la dirección, por ejemplo `A001 V1:D01>D02`.
+
+Por eso, una arista entre domicilios resume varias calles e intersecciones del grafo vial
+real; no es una línea recta ni una calle inventada. Las intersecciones de OSM siguen
+utilizándose internamente para encontrar los caminos, pero no aparecen como vértices en
+estas representaciones. El depósito tampoco aparece porque estas matrices y listas tienen
+como vértices exclusivamente los domicilios.
+
+Para que las matrices no se corten horizontalmente en la consola, se imprimen por bloques
+de columnas: ocho domicilios por bloque para adyacencia y cinco conexiones por bloque para
+incidencia. Cada bloque conserva todas las filas, así que se pueden consultar los 40 domicilios.
+
+La opción de representaciones generales muestra los 40 domicilios y las conexiones de
+todas las rutas; la opción por zona muestra solo los domicilios y conexiones de ese vehículo.
+El grafo de conflictos es distinto: conecta domicilios cercanos para el coloreado y el
+balanceo, y no representa recorridos.
 
 ## 5. Arquitectura
 

@@ -55,10 +55,23 @@ class GeneradorMapa:
             icon=folium.Icon(color="black", icon="shopping-cart", prefix="fa"),
         ).add_to(mapa)
 
+        # Cada zona agrupa domicilios y recorrido para poder ocultarlos juntos.
+        capas_zona = {}
+        for vehiculo in resultado["vehiculos"]:
+            capa = folium.FeatureGroup(
+                name=f"Zona {vehiculo.zona} - {vehiculo.identificador}",
+                show=True,
+                overlay=True,
+                control=True,
+            )
+            capa.add_to(mapa)
+            capas_zona[vehiculo.zona] = capa
+
         colores = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
         asignacion = resultado["asignacion_balanceada"]
         for domicilio in resultado["domicilios"]:
             zona = asignacion[domicilio.identificador]
+            capa_zona = capas_zona[zona]
             folium.CircleMarker(
                 location=[domicilio.latitud, domicilio.longitud],
                 radius=10,
@@ -75,7 +88,7 @@ class GeneradorMapa:
                     f"Coordenadas: {domicilio.latitud:.6f}, {domicilio.longitud:.6f}",
                     max_width=240,
                 ),
-            ).add_to(mapa)
+            ).add_to(capa_zona)
 
             etiqueta = folium.DivIcon(
                 html=(
@@ -90,7 +103,7 @@ class GeneradorMapa:
                 location=[domicilio.latitud, domicilio.longitud],
                 icon=etiqueta,
                 tooltip=f"{domicilio.identificador} · Zona {zona}",
-            ).add_to(mapa)
+            ).add_to(capa_zona)
 
         for vehiculo in resultado["vehiculos"]:
             coordenadas = []
@@ -112,7 +125,9 @@ class GeneradorMapa:
 
             if coordenadas:
                 folium.PolyLine(coordenadas, color=vehiculo.color, weight=5, opacity=0.9,
-                                tooltip=f"{vehiculo.identificador} - Zona {vehiculo.zona}").add_to(mapa)
+                                tooltip=f"{vehiculo.identificador} - Zona {vehiculo.zona}").add_to(
+                                    capas_zona[vehiculo.zona]
+                                )
             if vehiculo.ruta_nodos:
                 inicio = vehiculo.ruta_nodos[0]
                 fin = vehiculo.ruta_nodos[-1]
@@ -120,13 +135,14 @@ class GeneradorMapa:
                     [grafo.nodes[inicio]["y"], grafo.nodes[inicio]["x"]],
                     radius=7, color=vehiculo.color, fill=True,
                     fill_color=vehiculo.color, popup=f"{vehiculo.identificador}: inicio",
-                ).add_to(mapa)
+                ).add_to(capas_zona[vehiculo.zona])
                 folium.CircleMarker(
                     [grafo.nodes[fin]["y"], grafo.nodes[fin]["x"]],
                     radius=7, color=vehiculo.color, fill=True,
                     fill_color=vehiculo.color, popup=f"{vehiculo.identificador}: fin",
-                ).add_to(mapa)
+                ).add_to(capas_zona[vehiculo.zona])
 
+        folium.LayerControl(position="topright", collapsed=False).add_to(mapa)
         leyenda = "<div style='position:fixed;bottom:20px;left:20px;z-index:9999;background:white;padding:10px;'>"
         leyenda += "<b>Leyenda</b><br>"
         leyenda += "&#9632; Depósito negro<br>"

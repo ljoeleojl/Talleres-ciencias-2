@@ -31,7 +31,21 @@ class MatrizIncidencia:
             fin = len(self.aristas)
         inicio = max(0, min(int(inicio), len(self.aristas)))
         fin = max(inicio, min(int(fin), len(self.aristas)))
-        columnas = [f"A{i + 1:03d}" for i in range(inicio, fin)]
+        columnas = []
+        for indice, arista in enumerate(self.aristas[inicio:fin], start=inicio + 1):
+            nombre = f"A{indice:03d}"
+            if self.grafo.graph.get("tipo") == "rutas_entre_domicilios":
+                if self.grafo.is_multigraph():
+                    origen, destino, _, datos = arista
+                else:
+                    origen, destino, datos = arista
+                columnas.append(
+                    f"{nombre} {datos['vehiculo']}:"
+                    f"{self.identificadores.nombre_nodo(origen)}>"
+                    f"{self.identificadores.nombre_nodo(destino)}"
+                )
+            else:
+                columnas.append(nombre)
         filas = [fila[inicio:fin] for fila in self.datos]
         nombres_nodos = [self.identificadores.nombre_nodo(nodo) for nodo in self.nodos]
         return pd.DataFrame(filas, index=nombres_nodos, columns=columnas)

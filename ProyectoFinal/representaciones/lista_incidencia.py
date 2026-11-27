@@ -22,6 +22,9 @@ class ListaIncidencia:
                 "destino": self.identificadores.nombre_nodo(destino),
                 "peso": peso,
             }
+            if "vehiculo" in datos:
+                entrada["vehiculo"] = datos["vehiculo"]
+                entrada["calles"] = datos.get("calles", ())
             self.lista[origen].append(entrada)
             if destino != origen:
                 self.lista[destino].append(entrada)

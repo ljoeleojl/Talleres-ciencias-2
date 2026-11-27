@@ -147,17 +147,23 @@ el depósito, el planificador informa que no existe un camino.
 
 \subsection{Representación de domicilios y vértices}
 
-Para mejorar la legibilidad, las representaciones sustituyen identificadores técnicos
-grandes de OSM por nombres propios:
+La red vial completa conserva internamente los nodos de intersección y las aristas de
+OpenStreetMap. Sin embargo, para facilitar la lectura de las matrices y listas se construye
+un grafo condensado de las rutas finales:
 
 \begin{itemize}[leftmargin=*]
-    \item Los domicilios se identifican como D01, D02, hasta D40.
-    \item Las intersecciones generales se identifican como V001, V002, etc.
-    \item Las aristas se identifican como A001, A002, etc.
+    \item Sus únicos vértices son los domicilios D01 a D40.
+    \item Una arista dirigida conecta dos domicilios consecutivos en la ruta de un vehículo.
+    \item El peso de la arista es la distancia en metros del camino vial calculado con Dijkstra.
+    \item La lista incluye el vehículo y los nombres de las calles disponibles en OSM.
+    \item Las aristas se identifican como A001, A002, etc.; la matriz de incidencia también
+          indica el vehículo y los domicilios de origen y destino.
 \end{itemize}
 
-Los identificadores técnicos siguen existiendo internamente en el grafo, pero no se
-presentan como etiquetas principales en las matrices o listas.
+Cada arista representa el trayecto real por una o más calles entre dos domicilios; no es
+una conexión en línea recta. Las intersecciones utilizadas por Dijkstra se conservan en
+la red vial interna, pero no se muestran como vértices en estas representaciones. El
+depósito tampoco se incluye, porque esta vista tiene exclusivamente domicilios como vértices.
 
 \section{Arquitectura del software}
 
@@ -288,28 +294,35 @@ permite medir si el coloreado mejora el balance sin asumir que siempre reduce la
 
 \section{Representaciones clásicas del grafo}
 
-Las representaciones se construyen directamente desde el grafo real descargado.
+Las representaciones describen los tramos entre domicilios consecutivos de las rutas
+finales, no la topología completa de intersecciones. La red vial OSM sigue siendo la
+fuente de los caminos y distancias.
 
 \subsection{Matriz de adyacencia}
 
-Es una matriz cuadrada de nodos por nodos. El valor de una celda es la longitud mínima
-de vía entre el par. Si no existe conexión directa, el valor es cero. Se muestran bloques
-de 20 nodos para mantener legible la consola.
+Es una matriz cuadrada de domicilios por domicilios. El valor de una celda es la longitud
+del tramo por calles entre dos entregas consecutivas. Solo aparece una conexión en el
+sentido de visita de la ruta del vehículo; las demás celdas valen cero.
+Para evitar que la salida exceda el ancho de la consola, las columnas se presentan en
+bloques de ocho; cada bloque conserva las 40 filas de domicilios.
 
 \subsection{Lista de adyacencia}
 
-Para cada vértice se presentan sus vecinos y pesos. Esta estructura permite consultar
-rápidamente la vecindad de un nodo sin recorrer toda una matriz.
+Para cada domicilio se muestran los siguientes domicilios de la ruta, la distancia del
+tramo, el vehículo asignado y los nombres de calles que OSM proporciona.
 
 \subsection{Matriz de incidencia}
 
-Las filas representan vértices y las columnas representan aristas. Para el grafo no dirigido
-de la aplicación se usan dos valores iguales a uno en los extremos de cada arista.
+Las filas representan domicilios y las columnas conexiones de ruta. Como las aristas son
+dirigidas, se usa $-1$ en el domicilio de origen y $+1$ en el de destino. Las etiquetas
+de columna identifican el vehículo y la dirección de cada conexión. Para que las columnas
+sean legibles en consola, se muestran en bloques de cinco, cada uno con las 40 filas.
 
 \subsection{Lista de incidencia}
 
-Para cada nodo se listan las aristas incidentes, el identificador, extremos y peso.
-Se pueden consultar el grafo completo o el subgrafo de una zona.
+Para cada domicilio se listan las conexiones entrantes o salientes, con su identificador,
+origen, destino, distancia, vehículo y nombres de calles cuando están disponibles. Se
+puede consultar el grafo de rutas completo o el correspondiente a una zona.
 
 \section{Mapa interactivo}
 

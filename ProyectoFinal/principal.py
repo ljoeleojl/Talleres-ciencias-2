@@ -56,9 +56,8 @@ def crear_handler_mapa(carpeta_raiz):
 def mostrar_representacion(gestor, grafo):
     """Presenta el submenú de las cuatro representaciones clásicas.
 
-    Recibe un gestor creado con el grafo real y traduce la selección numérica
-    a una consulta concreta. La consulta se limita a los primeros elementos
-    para mantener legible la salida cuando la red tiene cientos de nodos.
+    Recibe el grafo condensado de rutas, con un vértice por domicilio y aristas
+    dirigidas entre entregas consecutivas de cada vehículo.
     """
     print("\nRepresentaciones del grafo")
     print("1. Matriz de adyacencia")
@@ -74,7 +73,7 @@ def mostrar_representacion(gestor, grafo):
         "4": "incidencia_lista",
     }
     if opcion in consultas:
-        texto = gestor.consultar(consultas[opcion], grafo)
+        texto = gestor.consultar(consultas[opcion], grafo, limite=None)
         print(texto)
 
 
@@ -114,8 +113,12 @@ def principal():
     mapa = GeneradorMapa(configuracion)
     mapa.generar_mapa(grafo, depositado, resultado)
 
-    # El gestor de representaciones recibe domicilios para reemplazar IDs OSM por D01-D40.
-    gestor_representaciones = GestorRepresentaciones(grafo, resultado["domicilios"])
+    # Las representaciones muestran domicilios y las conexiones de sus rutas finales.
+    gestor_representaciones = GestorRepresentaciones(
+        grafo,
+        resultado["domicilios"],
+        resultado["vehiculos"],
+    )
     while True:
         print("\nSistema de logística de última milla")
         print("1. Ver métricas")
@@ -127,7 +130,10 @@ def principal():
         if opcion == "1":
             reportes.mostrar_tabla_terminal(resultado)
         elif opcion == "2":
-            mostrar_representacion(gestor_representaciones, grafo)
+            mostrar_representacion(
+                gestor_representaciones,
+                gestor_representaciones.grafo_rutas,
+            )
         elif opcion == "3":
             gestor_representaciones.consultar_zona(
                 resultado["domicilios"],

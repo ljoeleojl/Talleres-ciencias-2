@@ -10,6 +10,7 @@ class IdentificadoresRepresentacion:
         if domicilios:
             for domicilio in domicilios:
                 destinos[domicilio.nodo] = domicilio.identificador
+                destinos[domicilio.identificador] = domicilio.identificador
 
         contador_vertices = 1
         for nodo in grafo.nodes():
